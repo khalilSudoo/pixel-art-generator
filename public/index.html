@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Art Generator</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        textarea { width: 100%; height: 100px; margin: 10px 0; }
+        button { padding: 10px 20px; margin: 5px; }
+        #result { margin-top: 20px; }
+        #image { max-width: 100%; }
+    </style>
+</head>
+<body>
+    <h1>AI Pixel Art Generator</h1>
+    <textarea id="prompt" placeholder="Describe your pixel art..."></textarea>
+    <br>
+    <button onclick="generate()">Generate</button>
+    <div id="result"></div>
+
+    <script>
+        async function generate() {
+            const prompt = document.getElementById('prompt').value;
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = 'Generating...';
+            
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': 'test-key-123' // You'll replace this later
+                    },
+                    body: JSON.stringify({ inputs: prompt })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Generation failed');
+                }
+                
+                resultDiv.innerHTML = `<img id="image" src="data:image/png;base64,${data.image}" alt="Generated pixel art">`;
+            } catch (error) {
+                resultDiv.innerHTML = `Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

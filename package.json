@@ -1,0 +1,12 @@
+{
+  "name": "pixel-art-generator",
+  "version": "1.0.0",
+  "description": "AI Pixel Art Generator with Hugging Face",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@vercel/node": "^2.0.0"
+  }
+}
