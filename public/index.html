@@ -3,50 +3,472 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pixel Art Generator</title>
+    <title>AI Pixel Art Generator</title>
     <style>
-        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
-        textarea { width: 100%; height: 100px; margin: 10px 0; }
-        button { padding: 10px 20px; margin: 5px; }
-        #result { margin-top: 20px; }
-        #image { max-width: 100%; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #2d3748;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            opacity: 0.8;
+            font-size: 1.1rem;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .input-group {
+            margin-bottom: 24px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #2d3748;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+        
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .generate-btn {
+            background: #667eea;
+            color: white;
+        }
+        
+        .generate-btn:hover:not(:disabled) {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+        
+        .action-btn {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .action-btn:hover:not(:disabled) {
+            background: #cbd5e0;
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .status {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .loading {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .error {
+            color: #e53e3e;
+            font-weight: 600;
+            background: #fed7d7;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #feb2b2;
+        }
+        
+        .result {
+            text-align: center;
+            margin-top: 24px;
+        }
+        
+        .generated-image {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            color: #718096;
+            font-size: 14px;
+        }
+        
+        .security-notice {
+            background: #fffaf0;
+            border: 1px solid #fed7aa;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+            color: #744210;
+        }
+        
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 <body>
-    <h1>AI Pixel Art Generator</h1>
-    <textarea id="prompt" placeholder="Describe your pixel art..."></textarea>
-    <br>
-    <button onclick="generate()">Generate</button>
-    <div id="result"></div>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 AI Pixel Art Generator</h1>
+            <p>Transform your ideas into beautiful pixel art using AI</p>
+        </div>
+        
+        <div class="content">
+            <div class="security-notice">
+                🔒 Protected by reCAPTCHA to prevent abuse
+            </div>
+            
+            <div class="input-group">
+                <label for="prompt-input">Describe what you want to see:</label>
+                <textarea 
+                    id="prompt-input" 
+                    placeholder="Example: pixel art of a cute corgi wearing a wizard hat, simple, flat colors, 8-bit style, vibrant colors"
+                    maxlength="500"
+                ></textarea>
+                <div style="text-align: right; font-size: 12px; color: #718096; margin-top: 4px;">
+                    <span id="char-count">0</span>/500 characters
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button id="generate-btn" class="generate-btn">Generate Pixel Art</button>
+                <button id="copy-btn" class="action-btn" disabled>Copy Image</button>
+                <button id="download-btn" class="action-btn" disabled>Download</button>
+            </div>
+            
+            <div id="status" class="status"></div>
+            
+            <div class="result">
+                <img id="generated-image" class="generated-image" alt="Generated pixel art">
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Powered by Hugging Face AI • Protected by reCAPTCHA • Generated images are stored temporarily</p>
+        </div>
+    </div>
 
+    <!-- Load reCAPTCHA v3 -->
+    <script src="https://www.google.com/recaptcha/api.js?render=6LduQfcrAAAAAB6BZAg3cudyzy3OWh2bIyTheHGB"></script>
+    
     <script>
-        async function generate() {
-            const prompt = document.getElementById('prompt').value;
-            const resultDiv = document.getElementById('result');
+        class PixelArtGenerator {
+            constructor() {
+                this.API_URL = '/api/generate';
+                this.API_KEY = 'YOUR_SERVER_API_KEY';
+                this.recaptchaLoaded = false;
+                
+                this.elements = {
+                    generateBtn: document.getElementById('generate-btn'),
+                    copyBtn: document.getElementById('copy-btn'),
+                    downloadBtn: document.getElementById('download-btn'),
+                    promptInput: document.getElementById('prompt-input'),
+                    status: document.getElementById('status'),
+                    image: document.getElementById('generated-image'),
+                    charCount: document.getElementById('char-count')
+                };
+                
+                this.init();
+            }
             
-            resultDiv.innerHTML = 'Generating...';
+            init() {
+                this.initEventListeners();
+                this.loadRecaptcha();
+            }
             
-            try {
-                const response = await fetch('/api/generate', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-api-key': 'test-key-123' // You'll replace this later
-                    },
-                    body: JSON.stringify({ inputs: prompt })
+            initEventListeners() {
+                this.elements.generateBtn.addEventListener('click', () => this.generate());
+                this.elements.copyBtn.addEventListener('click', () => this.copyImage());
+                this.elements.downloadBtn.addEventListener('click', () => this.downloadImage());
+                
+                // Character count
+                this.elements.promptInput.addEventListener('input', () => {
+                    this.elements.charCount.textContent = this.elements.promptInput.value.length;
                 });
                 
-                const data = await response.json();
-                
-                if (!response.ok) {
-                    throw new Error(data.error || 'Generation failed');
+                // Enter key to generate
+                this.elements.promptInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.generate();
+                    }
+                });
+            }
+            
+            loadRecaptcha() {
+                const siteKey = 'YOUR_RECAPTCHA_SITE_KEY';
+                if (!siteKey || siteKey === 'YOUR_RECAPTCHA_SITE_KEY') {
+                    console.error('reCAPTCHA site key not configured');
+                    this.showError('Security system not configured. Please contact administrator.');
+                    return;
+                }
+
+                const script = document.createElement('script');
+                script.src = `https://www.google.com/recaptcha/api.js?render=${siteKey}`;
+                script.onload = () => {
+                    this.recaptchaLoaded = true;
+                    console.log('reCAPTCHA loaded successfully');
+                };
+                script.onerror = () => {
+                    console.error('Failed to load reCAPTCHA');
+                    this.showError('Security verification failed to load. Please refresh the page.');
+                };
+                document.head.appendChild(script);
+            }
+            
+            async getRecaptchaToken() {
+                const siteKey = 'YOUR_RECAPTCHA_SITE_KEY';
+                if (!siteKey || siteKey === 'YOUR_RECAPTCHA_SITE_KEY') {
+                    throw new Error('reCAPTCHA not configured');
+                }
+
+                if (!this.recaptchaLoaded) {
+                    throw new Error('Security system still loading. Please try again.');
+                }
+
+                return new Promise((resolve, reject) => {
+                    if (typeof grecaptcha === 'undefined') {
+                        reject(new Error('Security system not available'));
+                        return;
+                    }
+
+                    grecaptcha.ready(() => {
+                        grecaptcha.execute(siteKey, { action: 'generate' })
+                            .then(resolve)
+                            .catch(error => {
+                                console.error('reCAPTCHA execution failed:', error);
+                                reject(new Error('Security verification failed'));
+                            });
+                    });
+                });
+            }
+            
+            async generate() {
+                const prompt = this.elements.promptInput.value.trim();
+                if (!prompt) {
+                    this.showError('Please enter a description.');
+                    return;
+                }
+
+                if (prompt.length > 500) {
+                    this.showError('Prompt too long. Maximum 500 characters.');
+                    return;
                 }
                 
-                resultDiv.innerHTML = `<img id="image" src="data:image/png;base64,${data.image}" alt="Generated pixel art">`;
-            } catch (error) {
-                resultDiv.innerHTML = `Error: ${error.message}`;
+                this.setLoading(true);
+                this.hideImage();
+                this.hideError();
+                
+                try {
+                    const recaptchaToken = await this.getRecaptchaToken();
+                    
+                    const response = await fetch(this.API_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'x-api-key': this.API_KEY
+                        },
+                        body: JSON.stringify({
+                            inputs: prompt,
+                            recaptchaToken: recaptchaToken
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Generation failed');
+                    }
+                    
+                    if (!data.image) {
+                        throw new Error('No image returned from server');
+                    }
+                    
+                    this.displayImage(data.image);
+                    this.showSuccess('Image generated successfully!');
+                    
+                } catch (error) {
+                    console.error('Generation error:', error);
+                    this.showError(error.message || 'Failed to generate image. Please try again.');
+                } finally {
+                    this.setLoading(false);
+                }
+            }
+            
+            displayImage(base64Image) {
+                this.elements.image.src = `data:image/png;base64,${base64Image}`;
+                this.elements.image.style.display = 'block';
+                this.elements.copyBtn.disabled = false;
+                this.elements.downloadBtn.disabled = false;
+                
+                // Scroll to image
+                this.elements.image.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            
+            hideImage() {
+                this.elements.image.style.display = 'none';
+                this.elements.copyBtn.disabled = true;
+                this.elements.downloadBtn.disabled = true;
+            }
+            
+            async copyImage() {
+                try {
+                    const response = await fetch(this.elements.image.src);
+                    const blob = await response.blob();
+                    
+                    if (navigator.clipboard && window.ClipboardItem) {
+                        await navigator.clipboard.write([
+                            new ClipboardItem({ [blob.type]: blob })
+                        ]);
+                        this.showSuccess('Image copied to clipboard!');
+                    } else {
+                        // Fallback for browsers that don't support ClipboardItem
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = 'pixel-art.png';
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        URL.revokeObjectURL(url);
+                        this.showSuccess('Image downloaded (copy not supported)');
+                    }
+                } catch (error) {
+                    this.showError('Failed to copy image: ' + error.message);
+                }
+            }
+            
+            downloadImage() {
+                const link = document.createElement('a');
+                link.href = this.elements.image.src;
+                link.download = `pixel-art-${Date.now()}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            
+            setLoading(loading) {
+                this.elements.generateBtn.disabled = loading;
+                this.elements.generateBtn.textContent = loading ? 'Generating...' : 'Generate Pixel Art';
+                
+                if (loading) {
+                    this.elements.status.className = 'status loading';
+                    this.elements.status.textContent = 'Creating your pixel art... This may take 10-30 seconds.';
+                } else {
+                    this.elements.status.textContent = '';
+                }
+            }
+            
+            showError(message) {
+                this.elements.status.className = 'status error';
+                this.elements.status.textContent = message;
+            }
+            
+            showSuccess(message) {
+                this.elements.status.className = 'status loading';
+                this.elements.status.textContent = message;
+                setTimeout(() => {
+                    this.elements.status.textContent = '';
+                }, 3000);
+            }
+            
+            hideError() {
+                this.elements.status.textContent = '';
             }
         }
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            new PixelArtGenerator();
+        });
     </script>
 </body>
 </html>

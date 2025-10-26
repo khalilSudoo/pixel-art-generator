@@ -49,19 +49,26 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Invalid inputs' });
     }
 
-    // 3. Verify reCAPTCHA (optional)
-    if (process.env.RECAPTCHA_SECRET_KEY) {
-      if (!recaptchaToken) {
-        return res.status(400).json({ error: 'reCAPTCHA token required' });
-      }
-      
-      const recaptchaValid = await verifyRecaptcha(recaptchaToken);
-      if (!recaptchaValid) {
-        return res.status(400).json({ error: 'Invalid reCAPTCHA' });
-      }
+    // 3. Verify reCAPTCHA (REQUIRED)
+    if (!process.env.RECAPTCHA_SECRET_KEY) {
+      return res.status(500).json({ error: 'Server configuration error: reCAPTCHA not configured' });
     }
 
-    // 4. Call Hugging Face API
+    if (!recaptchaToken) {
+      return res.status(400).json({ error: 'reCAPTCHA token required' });
+    }
+    
+    const recaptchaValid = await verifyRecaptcha(recaptchaToken);
+    if (!recaptchaValid) {
+      return res.status(400).json({ error: 'Invalid reCAPTCHA verification. Please refresh and try again.' });
+    }
+
+    // 4. Content validation
+    if (inputs.length > 500) {
+      return res.status(400).json({ error: 'Prompt too long. Maximum 500 characters.' });
+    }
+
+    // 5. Call Hugging Face API
     const HF_TOKEN = process.env.HF_TOKEN;
     if (!HF_TOKEN) {
       return res.status(500).json({ error: 'Server configuration error' });
@@ -94,13 +101,21 @@ export default async function handler(req, res) {
     if (!response.ok) {
       const errorText = await response.text();
       console.error('Hugging Face API error:', response.status, errorText);
+      
+      let errorMessage = `Generation failed: ${response.statusText}`;
+      if (response.status === 503) {
+        errorMessage = 'Model is loading. Please try again in 30 seconds.';
+      } else if (response.status === 429) {
+        errorMessage = 'Rate limit exceeded. Please try again later.';
+      }
+      
       return res.status(500).json({ 
-        error: `Generation failed: ${response.statusText}`,
-        details: errorText
+        error: errorMessage,
+        details: process.env.NODE_ENV === 'development' ? errorText : undefined
       });
     }
 
-    // 5. Convert image to base64
+    // 6. Convert image to base64
     const imageBuffer = await response.arrayBuffer();
     const base64Image = Buffer.from(imageBuffer).toString('base64');
 
